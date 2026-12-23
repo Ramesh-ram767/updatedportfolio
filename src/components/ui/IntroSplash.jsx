@@ -1,18 +1,143 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import AcidSquares from './AcidSquares';
 import ParticleText from './ParticleText';
 
+// Module-level references prevent Chromium/Safari from garbage-collecting
+// the active utterance mid-sentence (which cuts off speech audio).
+let activeUtterance = null;
+let cachedFemaleVoice = null;
+let keepAliveTimer = null;
+
+const PREFERRED_FEMALE_VOICE_PATTERNS = [
+  /microsoft aria online/i,
+  /microsoft jenny online/i,
+  /microsoft neerja online/i,
+  /microsoft sonia online/i,
+  /microsoft libby online/i,
+  /microsoft ava online/i,
+  /microsoft emma online/i,
+  /google uk english female/i,
+  /samantha/i,
+  /karen/i,
+  /moira/i,
+  /serena/i,
+  /victoria/i,
+  /tessa/i,
+  /microsoft zira/i,
+  /microsoft heera/i,
+  /microsoft hazel/i,
+  /microsoft susan/i,
+  /google us english/i,
+  /female/i,
+  /\b(aria|jenny|neerja|sonia|libby|ava|emma|clara|natasha|zira|heera|hazel|susan|alice|fiona|kate|sarah|joanna|salli|kendra|ivy|amy|nicole|raveena|veena)\b/i,
+];
+
+const MALE_VOICE_PATTERN =
+  /\b(david|mark|george|daniel|james|richard|ravi|prabhat|ryan|guy|andrew|brian|christopher|eric|roger|steffan|alex|oliver|fred|ralph|bruce|thomas|male)\b/i;
+
+function selectBestFemaleVoice(voices) {
+  if (!voices || voices.length === 0) return null;
+  const englishVoices = voices.filter((voice) => /^en(-|_|$)/i.test(voice.lang));
+  const pool = englishVoices.length > 0 ? englishVoices : voices;
+
+  for (const pattern of PREFERRED_FEMALE_VOICE_PATTERNS) {
+    const match = pool.find(
+      (voice) => pattern.test(voice.name) && !MALE_VOICE_PATTERN.test(voice.name),
+    );
+    if (match) return match;
+  }
+
+  // Fallback to any non-male English voice, prioritizing local/default
+  return (
+    englishVoices.find((voice) => !MALE_VOICE_PATTERN.test(voice.name)) ||
+    englishVoices[0] ||
+    pool[0] ||
+    null
+  );
+}
+
+function preloadFemaleVoice() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (voices && voices.length > 0) {
+    cachedFemaleVoice = selectBestFemaleVoice(voices);
+  }
+  return cachedFemaleVoice;
+}
+
+function clearSpeechKeepAlive() {
+  if (keepAliveTimer !== null) {
+    window.clearInterval(keepAliveTimer);
+    keepAliveTimer = null;
+  }
+}
+
 function speakWelcome() {
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance('Welcome to My space');
-    utterance.rate = 0.96;
-    utterance.pitch = 1.02;
-    utterance.volume = 0.95;
-    utterance.lang = 'en-US';
-    window.speechSynthesis.speak(utterance);
+    const synth = window.speechSynthesis;
+
+    // Resolve the smoothest available English female voice
+    const voice = cachedFemaleVoice || preloadFemaleVoice();
+
+    // Only cancel if something is actively playing or queued (avoids Chrome clipping bug)
+    const wasActive = synth.speaking || synth.pending;
+    if (wasActive) {
+      synth.cancel();
+    }
+    clearSpeechKeepAlive();
+
+    // Lowercase "my" + trailing period gives natural intonation and prevents clipping the final syllable.
+    const utterance = new SpeechSynthesisUtterance('Welcome to my space.');
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = 'en-US';
+    }
+
+    // Smooth, clear, warm female pacing and full audibility
+    utterance.volume = 1;
+    utterance.rate = 0.9;
+    utterance.pitch = 1.08;
+
+    const cleanup = () => {
+      clearSpeechKeepAlive();
+      if (activeUtterance === utterance) {
+        activeUtterance = null;
+      }
+    };
+
+    utterance.onend = cleanup;
+    utterance.onerror = cleanup;
+    activeUtterance = utterance;
+
+    if (synth.paused) {
+      synth.resume();
+    }
+
+    const startSpeech = () => {
+      if (activeUtterance !== utterance) return;
+      synth.speak(utterance);
+      keepAliveTimer = window.setInterval(() => {
+        if (!synth.speaking) {
+          clearSpeechKeepAlive();
+          return;
+        }
+        if (synth.paused) {
+          synth.resume();
+        }
+      }, 250);
+    };
+
+    if (wasActive) {
+      // Tiny delay after cancel() avoids Chromium swallowing/clipping the new utterance
+      window.setTimeout(startSpeech, 60);
+    } else {
+      // Fresh click: speak synchronously inside the user gesture for full browser/mobile support
+      startSpeech();
+    }
   } catch {
     // Gracefully ignore speech synthesis errors on restricted browsers
   }
@@ -20,7 +145,27 @@ function speakWelcome() {
 
 export function IntroSplash({ onEnter }) {
   const [visible, setVisible] = useState(true);
+  const enteredRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
+
+  // Preload browser speech voices immediately so the female voice is ready on first click
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
+    const synth = window.speechSynthesis;
+    preloadFemaleVoice();
+    const handleVoicesChanged = () => {
+      preloadFemaleVoice();
+    };
+    if (typeof synth.addEventListener === 'function') {
+      synth.addEventListener('voiceschanged', handleVoicesChanged);
+      return () => synth.removeEventListener('voiceschanged', handleVoicesChanged);
+    }
+    const prevHandler = synth.onvoiceschanged;
+    synth.onvoiceschanged = handleVoicesChanged;
+    return () => {
+      synth.onvoiceschanged = prevHandler;
+    };
+  }, []);
 
   useEffect(() => {
     if (!visible) return undefined;
@@ -32,7 +177,8 @@ export function IntroSplash({ onEnter }) {
   }, [visible]);
 
   const enterPortfolio = () => {
-    if (!visible) return;
+    if (enteredRef.current || !visible) return;
+    enteredRef.current = true;
     // Trigger voice greeting synchronously inside the user gesture so browsers allow audio
     speakWelcome();
     setVisible(false);

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>Manikala Ramesh — Full Stack Developer | AI/ML Enthusiast</title>
+    <meta
+      name="description"
+      content="Portfolio of Manikala Ramesh, B.Tech CSE (AI & ML) student at Mohan Babu University. Full stack developer and AI/ML enthusiast building intelligent digital experiences."
+    />
+    <meta name="author" content="Manikala Ramesh" />
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Manikala Ramesh — Full Stack Developer | AI/ML Enthusiast" />
+    <meta
+      property="og:description"
+      content="Building Intelligent Digital Experiences. Explore projects, technical skills, internships, and achievements."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Manikala Ramesh — Developer Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Full Stack Developer | AI/ML Enthusiast · Mohan Babu University"
+    />
+
+    <!-- Fonts: Larken (commercial — plug Adobe Fonts URL or /public/fonts/*.woff2 if licensed) with Fraunces open-source Google Fonts fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- If you have an Adobe Fonts kit for Larken or The Seasons, paste its <link> here -->
+
+    <!-- Anti-FOUC: apply saved or system theme before first paint -->
+    <script>
+      (function () {
+        try {
+          var key = 'portfolio-theme';
+          var saved = localStorage.getItem(key);
+          var theme = saved;
+          if (theme !== 'dark' && theme !== 'light') {
+            theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+          }
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

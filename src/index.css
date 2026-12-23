@@ -1,0 +1,1042 @@
+@import "tailwindcss";
+
+/*
+ * Self-hosted licensed Larken webfont hook:
+ * If you own Larken .woff2 files, place them in /public/fonts/ and uncomment below:
+ *
+ * @font-face {
+ *   font-family: "Larken";
+ *   src: url("/fonts/Larken-Regular.woff2") format("woff2");
+ *   font-weight: 400;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ * @font-face {
+ *   font-family: "Larken";
+ *   src: url("/fonts/Larken-Bold.woff2") format("woff2");
+ *   font-weight: 700;
+ *   font-style: normal;
+ *   font-display: swap;
+ * }
+ */
+
+@theme {
+  --font-display: "Larken", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Larken", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "Larken", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-seasons: "The Seasons", "Cormorant Garamond", Georgia, serif;
+}
+
+/* Dedicated editorial serif utility for project description paragraphs.
+ * "The Seasons" is a commercial font; Cormorant Garamond is loaded as the
+ * closest free Google Fonts fallback until licensed webfont files are provided. */
+.font-seasons {
+  font-family: var(--font-seasons);
+}
+
+.font-section-heading {
+  font-family: "Times New Roman", Times, Georgia, serif;
+}
+
+/* Sleek horizontal carousel scrollbar styling for Projects row */
+.projects-scroll-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.projects-scroll-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================================
+   LIGHT THEME (Intentional daylight palette)
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  --bg-primary: #f5f8ff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #eaf1ff;
+  --accent-primary: #1769e0;
+  --accent-secondary: #009dcc;
+  --text-primary: #101828;
+  --text-secondary: #526078;
+  --border-subtle: rgba(16, 24, 40, 0.1);
+  --border-accent: rgba(23, 105, 224, 0.35);
+  --surface-glass: rgba(255, 255, 255, 0.28);
+  --surface-card-glass: rgba(255, 255, 255, 0.85);
+  --shadow-card: 0 12px 32px -14px rgba(16, 24, 40, 0.12);
+  --shadow-button: 0 8px 20px -8px rgba(23, 105, 224, 0.45);
+  --glow-accent: rgba(23, 105, 224, 0.14);
+  --glow-secondary: rgba(0, 157, 204, 0.12);
+  color-scheme: light;
+}
+
+/* =========================================================
+   DARK THEME (Obsidian dark-grey & black aesthetic)
+   ========================================================= */
+[data-theme="dark"] {
+  --bg-primary: #0b0b0d;
+  --bg-secondary: #141416;
+  --bg-tertiary: #1e1e22;
+  --accent-primary: #3f3f46;
+  --accent-secondary: #d4d4d8;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-accent: rgba(255, 255, 255, 0.26);
+  --surface-glass: rgba(20, 20, 24, 0.26);
+  --surface-card-glass: rgba(20, 20, 22, 0.78);
+  --shadow-card: 0 18px 42px -20px rgba(0, 0, 0, 0.82);
+  --shadow-button: 0 10px 26px -10px rgba(0, 0, 0, 0.85);
+  --glow-accent: rgba(255, 255, 255, 0.09);
+  --glow-secondary: rgba(161, 161, 170, 0.08);
+  color-scheme: dark;
+}
+
+/* Base layer */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .github-brand-color {
+    color: #24292f;
+  }
+
+  [data-theme="dark"] .github-brand-color {
+    color: #f0f6fc;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* Theme-aware transitions for cards & interactive surfaces */
+.theme-surface {
+  transition:
+    background-color 250ms ease,
+    border-color 250ms ease,
+    color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.glass-nav {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-card {
+  background-color: var(--surface-card-glass);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.text-gradient {
+  background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="dark"] .text-gradient {
+  background: linear-gradient(120deg, #ffffff 0%, #d4d4d8 52%, #71717a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Skip to content accessibility link */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Utility container */
+.section-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .section-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-container {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* =========================================================
+   HERO CINEMATIC BACKDROP (Dual Theme)
+   ========================================================= */
+.hero-backdrop-default {
+  background:
+    radial-gradient(ellipse 75% 55% at 18% 28%, var(--glow-accent), transparent 68%),
+    radial-gradient(ellipse 60% 50% at 82% 72%, var(--glow-secondary), transparent 65%),
+    linear-gradient(165deg, var(--bg-primary) 0%, var(--bg-secondary) 55%, var(--bg-primary) 100%);
+}
+
+[data-theme="dark"] .hero-backdrop-default {
+  background:
+    radial-gradient(ellipse 70% 55% at 16% 30%, rgba(255, 255, 255, 0.08), transparent 68%),
+    radial-gradient(ellipse 55% 48% at 84% 72%, rgba(161, 161, 170, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 55% 8%, rgba(255, 255, 255, 0.05), transparent 70%),
+    linear-gradient(180deg, #09090b 0%, #121215 52%, #0b0b0d 100%);
+}
+
+[data-theme="light"] .hero-backdrop-default {
+  background:
+    radial-gradient(ellipse 70% 55% at 16% 28%, rgba(23, 105, 224, 0.13), transparent 68%),
+    radial-gradient(ellipse 55% 48% at 84% 72%, rgba(0, 157, 204, 0.12), transparent 65%),
+    linear-gradient(180deg, #eef4ff 0%, #f5f8ff 52%, #f5f8ff 100%);
+}
+
+/* Hero photo scrim is intentionally theme-independent so switching
+   Light/Dark never alters the appearance of the sunset background image. */
+.hero-photo-scrim {
+  background: linear-gradient(
+    95deg,
+    rgba(9, 9, 11, 0.78) 0%,
+    rgba(9, 9, 11, 0.44) 42%,
+    rgba(9, 9, 11, 0.12) 76%,
+    rgba(9, 9, 11, 0.18) 100%
+  );
+}
+
+.hero-top-scrim {
+  background: linear-gradient(to bottom, rgba(9, 9, 11, 0.62), transparent);
+}
+
+/* Keep foreground copy inside photo-backed Hero crisp in both themes */
+.hero-over-photo {
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(255, 255, 255, 0.34);
+  --surface-card-glass: rgba(14, 14, 18, 0.64);
+  --bg-secondary: #16161a;
+  --bg-tertiary: rgba(255, 255, 255, 0.12);
+  --accent-primary: #3f3f46;
+  --accent-secondary: #e4e4e7;
+}
+
+.hero-over-photo .text-gradient {
+  background: linear-gradient(120deg, #ffffff 0%, #e4e4e7 55%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-grid-overlay {
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.45;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 42%, black 20%, transparent 80%);
+}
+
+.hero-orb-primary {
+  background: var(--glow-accent);
+}
+
+.hero-orb-secondary {
+  background: var(--glow-secondary);
+}
+
+.hero-bottom-fade {
+  background: linear-gradient(to bottom, transparent, var(--bg-primary));
+}
+
+/* Stat card hover illumination */
+.stat-card:hover {
+  border-color: var(--border-accent);
+  transform: translateY(-3px);
+  box-shadow:
+    var(--shadow-card),
+    0 0 28px -10px var(--glow-accent);
+}
+
+/* =========================================================
+   3D PERSPECTIVE ANIMATED GRID & DEPTH UTILITIES
+   ========================================================= */
+.perspective-stage {
+  perspective: 900px;
+  overflow: hidden;
+}
+
+.perspective-grid-plane {
+  position: absolute;
+  inset-inline: -35%;
+  bottom: -25%;
+  height: 78%;
+  transform: rotateX(68deg);
+  transform-origin: center bottom;
+  background-image:
+    linear-gradient(to right, var(--border-accent) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-accent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.28;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
+  animation: gridDrift3D 12s linear infinite;
+}
+
+[data-theme="light"] .perspective-grid-plane {
+  opacity: 0.22;
+}
+
+.skills-grid-3d {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.4;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 50%, black 15%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 50%, black 15%, transparent 82%);
+  animation: gridDriftSlow 22s linear infinite;
+}
+
+@keyframes gridDrift3D {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 56px;
+  }
+}
+
+@keyframes gridDriftSlow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 64px 64px;
+  }
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) scale(1.06);
+  }
+}
+
+.orb-float {
+  animation: orbFloat 10s ease-in-out infinite;
+}
+
+.orb-float-delayed {
+  animation: orbFloat 13s ease-in-out infinite reverse;
+}
+
+/* 3D child depth helpers */
+.depth-sm {
+  transform: translateZ(10px);
+}
+
+.depth-md {
+  transform: translateZ(18px);
+}
+
+.depth-lg {
+  transform: translateZ(26px);
+}
+
+/* =========================================================
+   3D BOOK PAGE STACK & SPINE (About Me)
+   ========================================================= */
+.book-frame {
+  box-shadow:
+    var(--shadow-card),
+    0 24px 55px -24px var(--glow-accent);
+}
+
+.book-spine {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 100%
+  );
+}
+
+[data-theme="light"] .book-spine {
+  background: linear-gradient(
+    to right,
+    rgba(16, 24, 40, 0.14) 0%,
+    rgba(23, 105, 224, 0.12) 55%,
+    transparent 100%
+  );
+}
+
+.book-stack-layer-1 {
+  background: var(--bg-secondary);
+  opacity: 0.72;
+}
+
+.book-stack-layer-2 {
+  background: var(--bg-tertiary);
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perspective-grid-plane,
+  .skills-grid-3d,
+  .orb-float,
+  .orb-float-delayed {
+    animation: none;
+  }
+
+  .depth-sm,
+  .depth-md,
+  .depth-lg {
+    transform: none;
+  }
+}
+
+/* =========================================================
+ * From Uiverse.io by Spacious74 - https://uiverse.io/Spacious74/helpless-tiger-55
+ * MIT License, Copyright (c) Spacious74 (VishalS)
+ * Scoped class names to avoid colliding with existing styles.
+ * ========================================================= */
+.uiverse-realism-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 500;
+  border-radius: 16px;
+  border: none;
+  padding: 2px;
+  text-decoration: none;
+  background: radial-gradient(circle 80px at 80% -10%, #ffffff, #181b1b);
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 180ms ease,
+    filter 180ms ease;
+}
+
+.uiverse-realism-btn::after {
+  content: "";
+  position: absolute;
+  width: 65%;
+  height: 60%;
+  border-radius: 120px;
+  top: 0;
+  right: 0;
+  box-shadow: 0 0 20px #ffffff38;
+  z-index: -1;
+}
+
+.uiverse-realism-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.uiverse-realism-btn:active {
+  transform: scale(0.98);
+}
+
+.uiverse-realism-blob1 {
+  position: absolute;
+  width: 70px;
+  height: 100%;
+  border-radius: 16px;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(
+    circle 60px at 0% 100%,
+    #3fe9ff,
+    #0000ff80,
+    transparent
+  );
+  box-shadow: -10px 10px 30px #0051ff2d;
+  z-index: 1;
+}
+
+.uiverse-realism-blob2 {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.uiverse-realism-inner {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 14px 25px;
+  border-radius: 14px;
+  color: #fff;
+  z-index: 3;
+  position: relative;
+  white-space: nowrap;
+  background: radial-gradient(circle 80px at 80% -50%, #777777, #0f1111);
+}
+
+.uiverse-realism-inner::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  border-radius: 14px;
+  background: radial-gradient(
+    circle 60px at 0% 100%,
+    #00e1ff1a,
+    #0000ff11,
+    transparent
+  );
+  position: absolute;
+  pointer-events: none;
+}
+
+.uiverse-realism-btn--sm {
+  font-size: 0.875rem;
+}
+
+.uiverse-realism-btn--sm .uiverse-realism-inner {
+  padding: 9px 18px;
+}
+
+.uiverse-realism-btn--md {
+  font-size: 0.95rem;
+}
+
+.uiverse-realism-btn--md .uiverse-realism-inner {
+  padding: 11px 22px;
+}
+
+.uiverse-realism-btn--lg {
+  font-size: 1.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-realism-btn {
+    transition: none;
+  }
+
+  .uiverse-realism-btn:hover,
+  .uiverse-realism-btn:active {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   LIGHTNING DOTS (Top-right indicator on Skills cards)
+   ========================================================= */
+.lightning-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+}
+
+.lightning-dot-core {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #3fe9ff;
+  box-shadow:
+    0 0 8px #3fe9ff,
+    0 0 16px rgba(63, 233, 255, 0.8),
+    0 0 26px rgba(0, 200, 255, 0.45);
+  animation: lightningPulse 1.9s ease-in-out infinite;
+}
+
+.lightning-dot-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(63, 233, 255, 0.7);
+  animation: lightningPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes lightningPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes lightningPing {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  75%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+[data-theme="light"] .lightning-dot-core {
+  background: #009dcc;
+  box-shadow:
+    0 0 8px rgba(0, 157, 204, 0.9),
+    0 0 16px rgba(0, 157, 204, 0.5);
+}
+
+[data-theme="light"] .lightning-dot-ring {
+  border-color: rgba(0, 157, 204, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightning-dot-core,
+  .lightning-dot-ring {
+    animation: none;
+  }
+}
+
+/* =========================================================
+ * From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/smart-liger-5
+ * MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+ * Scoped class names to avoid colliding with existing styles.
+ * ========================================================= */
+.uiverse-liger-parent {
+  width: 290px;
+  height: 300px;
+  perspective: 1000px;
+}
+
+.uiverse-liger-card {
+  height: 100%;
+  border-radius: 50px;
+  background: linear-gradient(135deg, rgb(0, 255, 214) 0%, rgb(8, 226, 96) 100%);
+  transition: all 0.5s ease-in-out;
+  transform-style: preserve-3d;
+  position: relative;
+  box-shadow: rgba(5, 71, 17, 0) 40px 50px 25px -40px, rgba(5, 71, 17, 0.2) 0px 25px 25px -5px;
+}
+
+.uiverse-liger-glass {
+  transform-style: preserve-3d;
+  position: absolute;
+  inset: 8px;
+  border-radius: 55px;
+  border-top-right-radius: 100%;
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.349) 0%, rgba(255, 255, 255, 0.815) 100%);
+  transform: translate3d(0px, 0px, 25px);
+  border-left: 1px solid white;
+  border-bottom: 1px solid white;
+  transition: all 0.5s ease-in-out;
+  pointer-events: none;
+}
+
+.uiverse-liger-content {
+  padding: 100px 60px 0px 30px;
+  transform: translate3d(0, 0, 26px);
+  position: relative;
+}
+
+.uiverse-liger-title {
+  display: block;
+  color: #00894d;
+  font-weight: 900;
+  font-size: 20px;
+}
+
+.uiverse-liger-text {
+  display: block;
+  color: rgba(0, 137, 78, 0.7647058824);
+  font-size: 15px;
+  margin-top: 20px;
+}
+
+.uiverse-liger-bottom {
+  padding: 10px 12px;
+  transform-style: preserve-3d;
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transform: translate3d(0, 0, 26px);
+}
+
+.uiverse-liger-view-more {
+  display: flex;
+  align-items: center;
+  width: 40%;
+  justify-content: flex-end;
+  transition: all 0.2s ease-in-out;
+}
+
+.uiverse-liger-view-more:hover {
+  transform: translate3d(0, 0, 10px);
+}
+
+.uiverse-liger-view-more-btn {
+  background: none;
+  border: none;
+  color: #00c37b;
+  font-weight: bolder;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.uiverse-liger-view-more-svg {
+  fill: none;
+  stroke: #00c37b;
+  stroke-width: 3px;
+  max-height: 15px;
+}
+
+.uiverse-liger-socials {
+  display: flex;
+  gap: 10px;
+  transform-style: preserve-3d;
+}
+
+.uiverse-liger-social-btn {
+  width: 30px;
+  aspect-ratio: 1;
+  padding: 5px;
+  background: rgb(255, 255, 255);
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-content: center;
+  box-shadow: rgba(5, 71, 17, 0.5) 0px 7px 5px -5px;
+  cursor: pointer;
+}
+
+.uiverse-liger-social-btn:first-child {
+  transition: transform 0.2s ease-in-out 0.4s, box-shadow 0.2s ease-in-out 0.4s;
+}
+
+.uiverse-liger-social-btn:nth-child(2) {
+  transition: transform 0.2s ease-in-out 0.6s, box-shadow 0.2s ease-in-out 0.6s;
+}
+
+.uiverse-liger-social-btn:nth-child(3) {
+  transition: transform 0.2s ease-in-out 0.8s, box-shadow 0.2s ease-in-out 0.8s;
+}
+
+.uiverse-liger-social-svg {
+  width: 15px;
+  fill: #00894d;
+}
+
+.uiverse-liger-social-btn:hover {
+  background: black;
+}
+
+.uiverse-liger-social-btn:hover .uiverse-liger-social-svg {
+  fill: white;
+}
+
+.uiverse-liger-social-btn:active {
+  background: rgb(255, 234, 0);
+}
+
+.uiverse-liger-social-btn:active .uiverse-liger-social-svg {
+  fill: black;
+}
+
+.uiverse-liger-logo {
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.uiverse-liger-circle {
+  display: block;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  top: 0;
+  right: 0;
+  box-shadow: rgba(100, 100, 111, 0.2) -10px 10px 20px 0px;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  background: rgba(0, 249, 203, 0.2);
+  transition: all 0.5s ease-in-out;
+}
+
+.uiverse-liger-circle1 {
+  width: 170px;
+  transform: translate3d(0, 0, 20px);
+  top: 8px;
+  right: 8px;
+}
+
+.uiverse-liger-circle2 {
+  width: 140px;
+  transform: translate3d(0, 0, 40px);
+  top: 10px;
+  right: 10px;
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  transition-delay: 0.4s;
+}
+
+.uiverse-liger-circle3 {
+  width: 110px;
+  transform: translate3d(0, 0, 60px);
+  top: 17px;
+  right: 17px;
+  transition-delay: 0.8s;
+}
+
+.uiverse-liger-circle4 {
+  width: 80px;
+  transform: translate3d(0, 0, 80px);
+  top: 23px;
+  right: 23px;
+  transition-delay: 1.2s;
+}
+
+.uiverse-liger-circle5 {
+  width: 50px;
+  transform: translate3d(0, 0, 100px);
+  top: 30px;
+  right: 30px;
+  display: grid;
+  place-content: center;
+  transition-delay: 1.6s;
+}
+
+.uiverse-liger-circle5-svg {
+  width: 20px;
+  fill: white;
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-card {
+  transform: rotate3d(1, 1, 0, 30deg);
+  box-shadow: rgba(5, 71, 17, 0.3) 30px 50px 25px -40px, rgba(5, 71, 17, 0.1) 0px 25px 30px 0px;
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-social-btn {
+  transform: translate3d(0, 0, 50px);
+  box-shadow: rgba(5, 71, 17, 0.2) -5px 20px 10px 0px;
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-circle2,
+.uiverse-liger-skill-card:hover .uiverse-liger-circle2 {
+  transform: translate3d(0, 0, 60px);
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-circle3,
+.uiverse-liger-skill-card:hover .uiverse-liger-circle3 {
+  transform: translate3d(0, 0, 80px);
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-circle4,
+.uiverse-liger-skill-card:hover .uiverse-liger-circle4 {
+  transform: translate3d(0, 0, 100px);
+}
+
+.uiverse-liger-parent:hover .uiverse-liger-circle5,
+.uiverse-liger-skill-card:hover .uiverse-liger-circle5 {
+  transform: translate3d(0, 0, 120px);
+}
+
+/* Subtle obsidian/light tinted concentric ring variant for Skills cards */
+.uiverse-liger-skill-card .uiverse-liger-circle {
+  background: rgba(63, 233, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: rgba(0, 0, 0, 0.22) -8px 8px 18px 0px;
+}
+
+[data-theme="light"] .uiverse-liger-skill-card .uiverse-liger-circle {
+  background: rgba(0, 157, 204, 0.07);
+  border: 1px solid rgba(23, 105, 224, 0.14);
+  box-shadow: rgba(16, 24, 40, 0.08) -8px 8px 18px 0px;
+}
+
+.uiverse-liger-skill-card .uiverse-liger-circle1 {
+  width: 132px;
+  top: -18px;
+  right: -18px;
+}
+
+.uiverse-liger-skill-card .uiverse-liger-circle2 {
+  width: 102px;
+  top: -10px;
+  right: -10px;
+  transition-delay: 0.08s;
+}
+
+.uiverse-liger-skill-card .uiverse-liger-circle3 {
+  width: 74px;
+  top: -2px;
+  right: -2px;
+  transition-delay: 0.16s;
+}
+
+.uiverse-liger-skill-card .uiverse-liger-circle4 {
+  width: 48px;
+  top: 6px;
+  right: 6px;
+  transition-delay: 0.24s;
+}
+
+.uiverse-liger-skill-card .uiverse-liger-circle5 {
+  width: 28px;
+  top: 15px;
+  right: 15px;
+  transition-delay: 0.32s;
+  background: rgba(63, 233, 255, 0.14);
+}
+
+[data-theme="light"] .uiverse-liger-skill-card .uiverse-liger-circle5 {
+  background: rgba(0, 157, 204, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uiverse-liger-parent:hover .uiverse-liger-card,
+  .uiverse-liger-skill-card:hover .uiverse-liger-circle {
+    transform: none;
+  }
+}
+
+/* =========================================================
+   HOLOGRAPHIC CONNECTOR LINE FLOW (About 3D Scene)
+   ========================================================= */
+.holo-connector-line {
+  animation: holoLineFlow 2.2s linear infinite;
+  transition: stroke-width 200ms ease, opacity 200ms ease;
+}
+
+.holo-anchor-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holoAnchorPulse 2s ease-in-out infinite;
+}
+
+@keyframes holoLineFlow {
+  from {
+    stroke-dashoffset: 6.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes holoAnchorPulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.38);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-connector-line,
+  .holo-anchor-pulse {
+    animation: none;
+  }
+}
+
+/* Subtle ambient border/glow pulse for Skills cards */
+.skills-card-blink {
+  animation: skillsEdgeBlink 4.2s ease-in-out infinite;
+}
+
+.skills-card-blink:hover {
+  animation-play-state: paused;
+}
+
+@keyframes skillsEdgeBlink {
+  0%,
+  100% {
+    box-shadow: var(--shadow-card);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-card),
+      0 0 22px -12px rgba(63, 233, 255, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-card-blink {
+    animation: none;
+  }
+}
+
